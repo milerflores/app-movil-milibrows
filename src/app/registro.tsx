@@ -1,10 +1,12 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { request } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useAppTheme } from '@/lib/theme';
+import type { DocumentType } from '@/lib/types';
 import { useAction } from '@/lib/use-action';
+import { useResource } from '@/lib/use-resource';
 import { destination, validateEmail, validatePassword } from '@/lib/validation';
 import { Button, Card, Feedback, Field, Icon, Screen, T } from '@/ui/components';
 
@@ -13,11 +15,13 @@ export default function Register() {
   const { next } = useLocalSearchParams<{ next?: string }>();
   const auth = useAuth();
   const action = useAction();
+  const docTypes = useResource<DocumentType[]>('/tipos-documento');
+  const [selectedDocTypeId, setSelectedDocTypeId] = useState<number | null>(null);
   const [form, setForm] = useState({
     nombre: '',
     apellido_paterno: '',
     apellido_materno: '',
-    dni: '',
+    numero_documento: '',
     telefono: '',
     correo: '',
     contrasena: '',
@@ -27,13 +31,27 @@ export default function Register() {
   const change = (key: keyof typeof form) => (value: string) =>
     setForm((old) => ({ ...old, [key]: value }));
 
+  const activeDocTypes = (docTypes.data ?? []).filter((d) => d.activo);
+  const currentDocType =
+    activeDocTypes.find((d) => d.id === selectedDocTypeId) ??
+    activeDocTypes.find((d) => d.codigo === 'DNI') ??
+    activeDocTypes[0] ??
+    null;
+  const isDni = !currentDocType || currentDocType.codigo === 'DNI';
+
   if (auth.profile) return <Redirect href={destination(next)} />;
 
   async function submit() {
     await action.run(async () => {
       if (!form.nombre.trim()) throw new Error('Ingresa tu nombre.');
       if (!form.apellido_paterno.trim()) throw new Error('Ingresa tu apellido paterno.');
-      if (!/^\d{8}$/.test(form.dni)) throw new Error('El DNI debe contener 8 dígitos.');
+      if (!currentDocType) throw new Error('No se pudieron cargar los tipos de documento.');
+      const docNumber = form.numero_documento.trim().toUpperCase();
+      if (isDni) {
+        if (!/^\d{8}$/.test(docNumber)) throw new Error('El DNI debe contener 8 dígitos.');
+      } else if (!/^[A-Z0-9-]{6,20}$/.test(docNumber)) {
+        throw new Error('Ingresa un número de documento válido (6 a 20 caracteres).');
+      }
       validateEmail(form.correo);
       validatePassword(form.contrasena, form.contrasena_confirmacion);
       await request('/acceso/registro', {
@@ -43,7 +61,8 @@ export default function Register() {
           nombre: form.nombre.trim(),
           apellido_paterno: form.apellido_paterno.trim(),
           apellido_materno: form.apellido_materno.trim() || null,
-          dni: form.dni.trim(),
+          id_tipo_documento: currentDocType.id,
+          numero_documento: docNumber,
           telefono: form.telefono.trim() || null,
           correo: form.correo.trim().toLowerCase(),
           contrasena: form.contrasena,
@@ -102,14 +121,47 @@ export default function Register() {
             editable={!action.busy}
             placeholder="Ej. Quispe"
           />
+          {activeDocTypes.length > 0 && (
+            <View className="gap-2">
+              <T variant="label" tone="sand" style={{ fontSize: 13 }}>
+                Tipo de documento
+              </T>
+              <View className="flex-row flex-wrap gap-2">
+                {activeDocTypes.map((doc) => {
+                  const selected = currentDocType?.id === doc.id;
+                  return (
+                    <Pressable
+                      key={doc.id}
+                      accessibilityRole="button"
+                      disabled={action.busy}
+                      onPress={() => setSelectedDocTypeId(doc.id)}
+                      className={`rounded-full px-3.5 py-2 border ${
+                        selected ? 'bg-primaryBg border-primaryBg' : 'bg-graphite border-line'
+                      }`}
+                      style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+                    >
+                      <T
+                        variant="label"
+                        tone={selected ? 'black' : 'stone'}
+                        style={{ fontSize: 12 }}
+                      >
+                        {doc.codigo}
+                      </T>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
           <Field
-            label="DNI"
-            keyboardType="number-pad"
-            value={form.dni}
-            onChangeText={change('dni')}
-            maxLength={8}
+            label={currentDocType ? currentDocType.nombre : 'Documento de identidad'}
+            keyboardType={isDni ? 'number-pad' : 'default'}
+            autoCapitalize={isDni ? 'none' : 'characters'}
+            value={form.numero_documento}
+            onChangeText={change('numero_documento')}
+            maxLength={isDni ? 8 : 20}
             editable={!action.busy}
-            hint="Si ya nos visitaste, vincularemos tu historial con este DNI."
+            hint="Si ya nos visitaste, vincularemos tu historial con este documento."
           />
           <Field
             label="Teléfono (opcional)"

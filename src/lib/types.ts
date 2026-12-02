@@ -1,3 +1,10 @@
+export interface DocumentType {
+  id: number;
+  codigo: string;
+  nombre: string;
+  activo: boolean;
+}
+
 export interface Profile {
   id: number;
   correo: string;
@@ -7,14 +14,15 @@ export interface Profile {
   id_empleado: number | null;
   persona: {
     id?: number;
+    id_tipo_documento?: number | null;
+    tipo_documento?: DocumentType | null;
+    numero_documento?: string | null;
     nombre: string;
     apellido_paterno: string;
     apellido_materno: string | null;
     nombre_completo: string;
-    dni: string | null;
     telefono: string | null;
     correo_contacto: string | null;
-    cliente?: { preferencias: string | null };
   } | null;
 }
 
@@ -26,13 +34,11 @@ export interface Service {
   precio: string;
   duracion_minutos: number;
   activo?: boolean;
-  visible_al_publico?: boolean;
 }
 
 export interface PublicStylist {
   id: number;
   nombre_completo: string;
-  cargo?: string;
   imagen_url: string | null;
   ids_servicios?: number[];
 }
@@ -57,15 +63,23 @@ export interface AppointmentService {
   id_servicio: number;
   id_empleado: number;
   estilista?: string | null;
-  nombre_servicio_acordado: string;
+  nombre_servicio: string | null;
   precio_lista: string;
   monto_descuento_automatico: string;
-  precio_acordado: string;
+  precio_final: string;
   duracion_minutos: number;
   hora_inicio: string;
+  fecha_inicio_real?: string | null;
+  fecha_fin_real?: string | null;
   estado_servicio: ServiceExecutionState;
   motivo_estado_servicio: string | null;
   descuento_manual?: ManualDiscount | null;
+}
+
+export interface PaymentCancellation {
+  id_usuario: number;
+  motivo: string;
+  fecha_creacion: string;
 }
 
 export interface AppointmentPayment {
@@ -75,18 +89,24 @@ export interface AppointmentPayment {
   importe: string;
   fecha_cobro: string;
   referencia_pago: string | null;
-  estado: 'registrado' | 'anulado';
+  anulado: boolean;
+  anulacion?: PaymentCancellation | null;
 }
 
 export interface Appointment {
   id: number;
   id_cliente?: number;
+  id_nivel?: number | null;
+  nivel?: {
+    id: number;
+    nombre: string;
+    porcentaje_descuento: string;
+  } | null;
   fecha: string;
   fecha_inicio: string | null;
   fecha_fin: string | null;
-  fecha_finalizacion?: string | null;
+  origen?: 'web' | 'recepcion' | 'whatsapp' | 'otro';
   estado: 'confirmada' | 'completada' | 'cancelada' | 'no_asistio';
-  motivo_cancelacion: string | null;
   servicios: AppointmentService[];
   cobros?: AppointmentPayment[];
   total_realizado?: string;
@@ -110,19 +130,17 @@ export interface Availability {
 
 export interface HistoryEntry extends AppointmentService {
   id_cita: number;
+  servicio?: { id: number; nombre: string } | null;
   cita: {
     id?: number;
     fecha: string;
     estado?: string;
-    fecha_finalizacion: string | null;
   };
 }
 
 export interface LoyaltyLevel {
-  id?: number;
-  codigo: 'glow' | 'golden' | 'vip';
+  id: number;
   nombre: string;
-  orden?: number;
   puntos_minimos: number;
   porcentaje_descuento: string;
   activo: boolean;
@@ -144,7 +162,6 @@ export interface Loyalty {
   nivel: LoyaltyLevel;
   siguiente_nivel: {
     id: number;
-    codigo: string;
     nombre: string;
     puntos_minimos: number;
     porcentaje_descuento: string;
@@ -163,7 +180,8 @@ export interface ClientPayment {
   importe: string;
   fecha_cobro: string;
   referencia_pago: string | null;
-  estado: 'registrado' | 'anulado';
+  anulado: boolean;
+  anulacion?: PaymentCancellation | null;
   metodo?: { id: number; codigo: string; nombre: string };
   cita?: { id: number; fecha: string; estado: string };
 }

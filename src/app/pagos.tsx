@@ -21,7 +21,7 @@ export default function Payments() {
   const { palette } = useAppTheme();
   const { profile } = useAuth();
   const payments = useResource<ClientPayment[]>(profile ? '/mi-perfil/pagos' : null, true);
-  const confirmed = (payments.data || []).filter((p) => p.estado === 'registrado');
+  const confirmed = (payments.data || []).filter((p) => !p.anulado);
   const totalPaid = confirmed.reduce((sum, p) => sum + Number(p.importe), 0);
 
   return (
@@ -101,9 +101,14 @@ export default function Payments() {
                 </T>
               </View>
               <Badge
-                label={p.estado === 'registrado' ? 'Registrado' : 'Anulado'}
-                tone={p.estado === 'registrado' ? 'sage' : 'danger'}
+                label={p.anulado ? 'Anulado' : 'Registrado'}
+                tone={p.anulado ? 'danger' : 'sage'}
               />
+              {p.anulado && p.anulacion?.motivo && (
+                <T variant="small" tone="muted">
+                  Motivo: {p.anulacion.motivo}
+                </T>
+              )}
             </Card>
           </Pressable>
         ))}

@@ -59,7 +59,7 @@ export default function History() {
                   <Icon name="chevron-forward" size={17} color={palette.muted} />
                 </View>
                 <T variant="heading" tone="ivory" style={{ fontSize: 17 }}>
-                  {h.nombre_servicio_acordado}
+                  {h.servicio?.nombre ?? h.nombre_servicio ?? 'Servicio'}
                 </T>
                 {h.estilista && (
                   <T variant="small" tone="stone">
@@ -78,7 +78,7 @@ export default function History() {
                     )}
                   </View>
                   <T variant="label" tone="champagne" style={{ fontSize: 14 }}>
-                    {money(h.precio_acordado)}
+                    {money(h.precio_final)}
                   </T>
                 </View>
               </Card>

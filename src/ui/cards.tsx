@@ -100,8 +100,7 @@ export function AppointmentCard({ appointment }: { appointment: Appointment }) {
   const a = appointment;
   const dateRef = appointmentDateRef(a);
   const parsedDate = new Date(dateRef.length === 10 ? `${dateRef}T12:00:00-05:00` : dateRef);
-  const total = a.servicios.reduce((sum, s) => sum + Number(s.precio_acordado), 0);
-  const balance = Number(a.saldo_pendiente ?? 0);
+  const total = a.servicios.reduce((sum, s) => sum + Number(s.precio_final), 0);
   const stateTone =
     a.estado === 'confirmada'
       ? 'gold'
@@ -161,14 +160,11 @@ export function AppointmentCard({ appointment }: { appointment: Appointment }) {
         </View>
         <Divider />
         <T variant="label" tone="sand" style={{ fontSize: 14 }}>
-          {a.servicios.map((s) => s.nombre_servicio_acordado).join(' + ')}
+          {a.servicios.map((s) => s.nombre_servicio ?? 'Servicio').join(' + ')}
         </T>
         <View className="flex-row justify-between items-center gap-2">
           <View className="flex-row items-center gap-2 flex-wrap">
             <Badge label={states[a.estado]} tone={stateTone} />
-            {balance > 0 && a.estado !== 'cancelada' && (
-              <Badge label={`Saldo ${money(balance)}`} tone="caramel" />
-            )}
           </View>
           <T variant="label" tone="champagne" style={{ fontSize: 14 }}>
             {money(total)}

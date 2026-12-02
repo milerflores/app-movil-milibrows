@@ -5,7 +5,6 @@ import { request } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import {
   appointmentDateRef,
-  appointmentStylists,
   appointmentTimeRange,
   canManage,
   dateLabel,
@@ -62,11 +61,10 @@ export default function AppointmentDetail() {
   }
 
   const totalAgreed = a
-    ? a.servicios.reduce((n, s) => n + Number(s.precio_acordado), 0)
+    ? a.servicios.reduce((n, s) => n + Number(s.precio_final), 0)
     : 0;
   const totalPaid = Number(a?.total_pagado ?? 0);
-  const balance = Number(a?.saldo_pendiente ?? 0);
-  const activePayments = (a?.cobros || []).filter((c) => c.estado === 'registrado');
+  const activePayments = (a?.cobros || []).filter((c) => !c.anulado);
 
   return (
     <Screen back title="Detalle de tu cita" eyebrow={`Reserva #${id}`}>
@@ -133,7 +131,6 @@ export default function AppointmentDetail() {
                 {appointmentTimeRange(a)}
               </T>
               <T style={{ color: 'rgba(250,248,245,0.82)' }}>
-                Con {appointmentStylists(a)} ·{' '}
                 {a.servicios.reduce((n, s) => n + s.duracion_minutos, 0)} minutos
               </T>
             </View>
@@ -150,10 +147,10 @@ export default function AppointmentDetail() {
                     {idx > 0 && <Divider />}
                     <View className="flex-row justify-between gap-4 pt-1">
                       <T tone="ivory" className="flex-1">
-                        {s.nombre_servicio_acordado}
+                        {s.nombre_servicio ?? 'Servicio'}
                       </T>
                       <T variant="label" tone="champagne">
-                        {money(s.precio_acordado)}
+                        {money(s.precio_final)}
                       </T>
                     </View>
                     <T variant="small" tone="stone">
@@ -195,7 +192,7 @@ export default function AppointmentDetail() {
               </View>
             </Card>
 
-            {(activePayments.length > 0 || totalPaid > 0 || balance > 0) && (
+            {(activePayments.length > 0 || totalPaid > 0) && (
               <Card tone="graphite">
                 <T variant="heading" tone="ivory">
                   Pagos de esta cita
@@ -206,14 +203,6 @@ export default function AppointmentDetail() {
                     {money(totalPaid)}
                   </T>
                 </View>
-                {balance > 0 && a.estado !== 'cancelada' && (
-                  <View className="flex-row justify-between">
-                    <T tone="stone">Saldo pendiente</T>
-                    <T variant="label" tone="caramelLight">
-                      {money(balance)}
-                    </T>
-                  </View>
-                )}
                 {activePayments.length > 0 && (
                   <>
                     <Divider />
@@ -235,15 +224,6 @@ export default function AppointmentDetail() {
                     ))}
                   </>
                 )}
-              </Card>
-            )}
-
-            {a.motivo_cancelacion && (
-              <Card>
-                <T variant="label" tone="ivory">
-                  Motivo de cancelación
-                </T>
-                <T tone="stone">{a.motivo_cancelacion}</T>
               </Card>
             )}
 

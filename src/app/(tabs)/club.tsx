@@ -98,14 +98,22 @@ const tierStyles = {
   },
 } as const;
 
+type TierCode = keyof typeof tierStyles;
+
+function resolveTierCode(nombre?: string | null): TierCode {
+  const n = (nombre ?? '').toLowerCase();
+  if (n.includes('vip') || n.includes('diam') || n.includes('plat')) return 'vip';
+  if (n.includes('gold') || n.includes('oro')) return 'golden';
+  return 'glow';
+}
+
 export default function Club() {
   const { profile } = useAuth();
   const loyalty = useResource<Loyalty>(profile ? '/mi-perfil/fidelizacion' : null);
   const data = loyalty.data;
 
   const discount = Math.trunc(Number(data?.nivel?.porcentaje_descuento || 0));
-  const tierCode =
-    data?.nivel?.codigo === 'vip' || data?.nivel?.codigo === 'golden' ? data.nivel.codigo : 'glow';
+  const tierCode = resolveTierCode(data?.nivel?.nombre);
   const tier = tierStyles[tierCode];
   const progress =
     data && data.siguiente_nivel && data.siguiente_nivel.puntos_minimos > 0
@@ -291,7 +299,7 @@ export default function Club() {
                   { codigo: 'golden', label: 'Golden' },
                   { codigo: 'vip', label: 'VIP' },
                 ].map((item) => {
-                  const active = item.codigo === data.nivel.codigo;
+                  const active = item.codigo === tierCode;
                   return (
                     <View
                       key={item.codigo}

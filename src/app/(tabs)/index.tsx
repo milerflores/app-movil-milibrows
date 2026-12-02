@@ -113,7 +113,7 @@ export default function Home() {
                 </View>
               </View>
               <T variant="heading" style={{ fontSize: 19, color: '#FAF8F5' }}>
-                {next.servicios.map((s) => s.nombre_servicio_acordado).join(' + ')}
+                {next.servicios.map((s) => s.nombre_servicio ?? 'Servicio').join(' + ')}
               </T>
               <View className="flex-row items-center gap-2">
                 <Icon name="calendar-outline" size={16} color="#F3E5B5" />
