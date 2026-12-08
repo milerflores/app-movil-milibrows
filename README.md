@@ -10,10 +10,10 @@ Se conecta directamente a la API REST v2 de Laravel (`backend-milibrows`) compar
 
 - **Inicio**: portada editorial de MiliBrows Studio, accesos rápidos a citas y puntos, próxima visita confirmada y servicios destacados.
 - **Catálogo de servicios**: búsqueda en tiempo real, filtros rápidos (`Todos`, `Express (≤ 30 min)`, `Menor precio`), duración, tarifa y detalle del tratamiento.
-- **Autenticación y perfil**: registro por DNI con nombres y apellidos separados, inicio de sesión con token móvil seguro, edición de datos de contacto/preferencias, selector de tema claro/oscuro persistente, recuperación y restablecimiento de contraseña, y cierre de sesión revocando el token del dispositivo.
+- **Autenticación y perfil**: registro con selector de tipo y número de documento (`DNI`, `CE`, `PAS`) y nombres/apellidos separados, inicio de sesión con token móvil seguro, edición de datos de contacto, cambio de contraseña autenticado, selector de tema claro/oscuro persistente, recuperación y restablecimiento de contraseña, y cierre de sesión revocando el token del dispositivo.
 - **Reservas y gestión de citas**:
   - Reserva de uno o varios servicios con encadenamiento automático de horarios continuos, calendario y selección de estilista disponible.
-  - Listado de citas próximas y anteriores con estado, saldo pendiente y detalle completo por servicio (estilista, hora, descuentos y cobros).
+  - Listado de citas próximas y anteriores con estado, total acordado y detalle completo por servicio (estilista, hora, descuentos y cobros registrados).
   - Reprogramación y cancelación de citas confirmadas futuras.
 - **MiliBrows Club**: puntos acumulados, nivel actual (`Glow`, `Golden`, `VIP`), descuento automático vigente, barra de progreso hacia el siguiente nivel y movimientos de puntos.
 - **Historial y pagos**: registro de servicios realizados y listado de cobros confirmados (`Yape`, `Plin`, `Efectivo`, `Tarjeta`, etc.) vinculados a cada cita.

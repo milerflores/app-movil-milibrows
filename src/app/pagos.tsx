@@ -91,10 +91,11 @@ export default function Payments() {
                   <T variant="heading" tone="ivory" style={{ fontSize: 17 }}>
                     {p.metodo?.nombre || 'Pago en estudio'}
                   </T>
-                  <T variant="small" tone="stone">
-                    Reserva #{p.id_cita}
-                    {p.referencia_pago ? ` · Ref. ${p.referencia_pago}` : ''}
-                  </T>
+                  {p.referencia_pago && (
+                    <T variant="small" tone="stone">
+                      Ref. {p.referencia_pago}
+                    </T>
+                  )}
                 </View>
                 <T variant="heading" tone="champagne" style={{ fontSize: 18 }}>
                   {money(p.importe)}

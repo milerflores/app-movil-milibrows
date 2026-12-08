@@ -67,7 +67,7 @@ export default function AppointmentDetail() {
   const activePayments = (a?.cobros || []).filter((c) => !c.anulado);
 
   return (
-    <Screen back title="Detalle de tu cita" eyebrow={`Reserva #${id}`}>
+    <Screen back title="Detalle de tu cita" eyebrow="Tu reserva">
       <AuthGate>
         <Feedback
           notice={
