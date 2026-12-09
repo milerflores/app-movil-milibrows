@@ -26,8 +26,15 @@ export interface Profile {
   } | null;
 }
 
+export interface ServiceCategory {
+  id: number;
+  nombre: string;
+  orden: number;
+}
+
 export interface Service {
   id: number;
+  id_categoria?: number | null;
   nombre: string;
   descripcion: string | null;
   imagen_url: string | null;

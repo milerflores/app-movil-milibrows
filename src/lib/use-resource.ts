@@ -1,9 +1,10 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { all, errorMessage, get } from './api';
+import { all, errorMessage, get, request } from './api';
 import { useAuth } from './auth';
 
-export function useResource<T>(path: string | null, paginated = false) {
+/** `envelope` devuelve la respuesta completa (datos y campos extra como `categorias`). */
+export function useResource<T>(path: string | null, paginated = false, envelope = false) {
   const { profile } = useAuth();
   const key = path ? `${profile?.id ?? 'public'}:${path}` : null;
   const [state, setState] = useState<{
@@ -30,7 +31,9 @@ export function useResource<T>(path: string | null, paginated = false) {
       }));
       const load = paginated
         ? (all<unknown>(path, controller.signal) as Promise<T>)
-        : get<T>(path, controller.signal);
+        : envelope
+          ? (request<unknown>(path, { signal: controller.signal }) as Promise<T>)
+          : get<T>(path, controller.signal);
       void load
         .then((data) => {
           if (serial.current === current && !controller.signal.aborted)
@@ -41,7 +44,7 @@ export function useResource<T>(path: string | null, paginated = false) {
             setState((old) => ({ ...old, loading: false, error: errorMessage(error) }));
         });
       return () => controller.abort();
-    }, [path, paginated, key, requestKey]),
+    }, [path, paginated, envelope, key, requestKey]),
   );
   return {
     data: path && state.key === key ? state.data : null,

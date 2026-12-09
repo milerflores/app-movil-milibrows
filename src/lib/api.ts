@@ -41,7 +41,7 @@ export function assetUrl(path: string | null) {
   if (API_URL.startsWith('/')) return path.startsWith('/') ? path : `${API_URL}/${path}`;
   return new URL(path, `${API_URL}/`).href;
 }
-interface Envelope<T> {
+export interface Envelope<T> {
   datos: T;
   meta?: { pagina: number; ultima_pagina: number; total: number };
   mensaje?: string;
