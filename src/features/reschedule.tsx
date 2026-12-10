@@ -11,6 +11,7 @@ import {
   dayKey,
   startTimes,
   timeLabel,
+  timeLabel12,
 } from '@/lib/dates';
 import type { Appointment, Availability } from '@/lib/types';
 import { useAction } from '@/lib/use-action';
@@ -83,7 +84,7 @@ export function RescheduleForm({ appointment: a }: { appointment: Appointment })
             Nuevo horario seleccionado
           </T>
           <T tone="ivory" style={{ textTransform: 'capitalize' }}>
-            {dateLabel(day)} · {timeLabel(time)}
+            {dateLabel(day)} · {timeLabel12(time)}
           </T>
           <T tone="stone">Con {employee?.nombre_completo}</T>
         </Card>

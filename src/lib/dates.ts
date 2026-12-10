@@ -36,6 +36,19 @@ export function timeLabel(value: string) {
   }).format(new Date(value));
 }
 
+/** Hora en formato de 12 horas: "14:00" o una fecha ISO -> "2:00 p. m.". */
+export function timeLabel12(value: string) {
+  const [h, m] = timeLabel(value).split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return value;
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'p. m.' : 'a. m.'}`;
+}
+
+/** Franja del día para agrupar horarios: Mañana (< 12:00), Tarde (< 18:00) o Noche. */
+export function dayPeriod(value: string): 'Mañana' | 'Tarde' | 'Noche' {
+  const hhmm = timeLabel(value);
+  return hhmm < '12:00' ? 'Mañana' : hhmm < '18:00' ? 'Tarde' : 'Noche';
+}
+
 export function addMinutesToHHMM(hhmm: string, minutes: number) {
   const [h, m] = timeLabel(hhmm).split(':').map(Number);
   const total = h * 60 + m + minutes;

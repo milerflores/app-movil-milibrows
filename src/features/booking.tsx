@@ -4,7 +4,15 @@ import { Pressable, View } from 'react-native';
 import { useEmailVerificationPending } from '@/features/email-verification';
 import { ApiError, request } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { addMinutesToHHMM, dateLabel, dayKey, money, startTimes, timeLabel } from '@/lib/dates';
+import {
+  addMinutesToHHMM,
+  dateLabel,
+  dayKey,
+  money,
+  startTimes,
+  timeLabel,
+  timeLabel12,
+} from '@/lib/dates';
 import { useAppTheme } from '@/lib/theme';
 import type { Appointment, Availability, Service, StudioInfo } from '@/lib/types';
 import { useAction } from '@/lib/use-action';
@@ -140,17 +148,6 @@ export function BookingForm({
 
       {step === 1 && (
         <>
-          <View className="flex-row items-center justify-between gap-3">
-            <T tone="stone" style={{ flex: 1 }}>
-              {maxServices === 1
-                ? 'Puedes reservar 1 servicio por cita.'
-                : `Puedes reservar hasta ${maxServices} servicios por cita. Organizamos los tiempos de forma continua.`}
-            </T>
-            <Badge
-              label={`${services.length} de ${maxServices}`}
-              tone={limitReached ? 'gold' : undefined}
-            />
-          </View>
           {limitReached && !overLimit && (
             <T variant="small" tone="stone">
               Llegaste al máximo para esta cita. Si quieres otro tratamiento, puedes reservar una
@@ -172,7 +169,9 @@ export function BookingForm({
                   key={s.id}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: selected, disabled: blocked }}
-                  accessibilityHint={blocked ? 'Llegaste al máximo de servicios por cita.' : undefined}
+                  accessibilityHint={
+                    blocked ? 'Llegaste al máximo de servicios por cita.' : undefined
+                  }
                   disabled={blocked}
                   onPress={() =>
                     setIds((old) =>
@@ -250,9 +249,9 @@ export function BookingForm({
               {dateLabel(day)}
             </T>
             <T tone="sand">
-              {time && timeLabel(time)}
+              {time && timeLabel12(time)}
               {scheduledServices.length
-                ? ` — ${scheduledServices[scheduledServices.length - 1].hora_fin}`
+                ? ` — ${timeLabel12(scheduledServices[scheduledServices.length - 1].hora_fin)}`
                 : ''}{' '}
               · {duration} minutos
             </T>
@@ -265,7 +264,7 @@ export function BookingForm({
                 <View className="flex-1">
                   <T tone="ivory">{service.nombre}</T>
                   <T variant="small" tone="stone">
-                    {hora_inicio} · {service.duracion_minutos} min
+                    {timeLabel12(hora_inicio)} · {service.duracion_minutos} min
                   </T>
                 </View>
                 <T variant="label" tone="champagne">

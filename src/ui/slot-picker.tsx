@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { startTimes, timeLabel } from '@/lib/dates';
+import { dayPeriod, startTimes, timeLabel12 } from '@/lib/dates';
 import { useAppTheme } from '@/lib/theme';
 import type { Availability } from '@/lib/types';
 import { Chip, Empty, Icon, SectionTitle, T } from './components';
@@ -81,17 +81,28 @@ export function SlotPicker({
       )}
       {employee && (
         <View className="gap-3">
-          <SectionTitle title="Elige tu hora" />
-          <View className="flex-row flex-wrap gap-2">
-            {times.map((slot) => (
-              <Chip
-                key={slot}
-                title={timeLabel(slot)}
-                selected={time === slot}
-                onPress={() => onTime(slot)}
-              />
-            ))}
-          </View>
+          <SectionTitle title="Hora" />
+          {(['Mañana', 'Tarde', 'Noche'] as const).map((period) => {
+            const slots = times.filter((slot) => dayPeriod(slot) === period);
+            if (!slots.length) return null;
+            return (
+              <View key={period} className="gap-2">
+                <T variant="small" tone="stone" style={{ letterSpacing: 1.5 }}>
+                  {period.toUpperCase()}
+                </T>
+                <View className="flex-row flex-wrap gap-2">
+                  {slots.map((slot) => (
+                    <Chip
+                      key={slot}
+                      title={timeLabel12(slot)}
+                      selected={time === slot}
+                      onPress={() => onTime(slot)}
+                    />
+                  ))}
+                </View>
+              </View>
+            );
+          })}
           {!times.length && (
             <T tone="stone">No quedan horas disponibles. Prueba con otra estilista o fecha.</T>
           )}
