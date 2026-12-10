@@ -67,6 +67,22 @@ export function canManage(cita: Pick<Appointment, 'estado' | 'fecha_inicio' | 'f
   return Boolean(cita.fecha && cita.fecha >= dayKey());
 }
 
+/** El cliente puede cancelar o reprogramar solo hasta `minHours` antes del inicio (0 = sin límite). */
+export function canClientChange(
+  cita: Pick<Appointment, 'estado' | 'fecha_inicio' | 'fecha'>,
+  minHours: number,
+  now = Date.now(),
+) {
+  if (!canManage(cita)) return false;
+  if (!cita.fecha_inicio || minHours <= 0) return true;
+  return new Date(cita.fecha_inicio).getTime() - now >= minHours * 3_600_000;
+}
+
+/** "4 horas" o "1 hora". */
+export function hoursLabel(hours: number) {
+  return `${hours} ${hours === 1 ? 'hora' : 'horas'}`;
+}
+
 export function appointmentDateRef(cita: Pick<Appointment, 'fecha' | 'fecha_inicio'>) {
   return cita.fecha_inicio || cita.fecha;
 }

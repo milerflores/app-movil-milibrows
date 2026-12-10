@@ -9,6 +9,8 @@ const {
   timeLabel,
   startTimes,
   canManage,
+  canClientChange,
+  hoursLabel,
 } = require('../src/lib/dates.ts');
 
 test('las fechas usan la zona del estudio incluso al cambiar de dia UTC', () => {
@@ -80,4 +82,20 @@ test('encadena horarios y deduce estilistas para citas multi-servicio', () => {
     }),
     '10:00 — 11:15',
   );
+});
+test('el cliente solo puede cambiar su cita hasta el plazo minimo antes del inicio', () => {
+  const cita = {
+    estado: 'confirmada',
+    fecha: '2099-01-05',
+    fecha_inicio: '2099-01-05T12:00:00-05:00',
+  };
+  const inicio = new Date(cita.fecha_inicio).getTime();
+  const hora = 3_600_000;
+  assert.equal(canClientChange(cita, 4, inicio - 5 * hora), true);
+  assert.equal(canClientChange(cita, 4, inicio - 4 * hora), true);
+  assert.equal(canClientChange(cita, 4, inicio - 4 * hora + 60_000), false);
+  assert.equal(canClientChange(cita, 0, inicio - 60_000), true);
+  assert.equal(canClientChange({ ...cita, estado: 'cancelada' }, 4, inicio - 5 * hora), false);
+  assert.equal(hoursLabel(1), '1 hora');
+  assert.equal(hoursLabel(4), '4 horas');
 });

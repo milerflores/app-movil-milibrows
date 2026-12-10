@@ -169,6 +169,8 @@ export interface PointMovement {
 export interface StudioInfo {
   /** Máximo de servicios por cita nueva. */
   max_servicios_cita: number;
+  /** Horas antes del inicio hasta las que el cliente puede cancelar o reprogramar (0 = sin límite). */
+  horas_minimas_cambio_cita: number;
 }
 
 export interface Loyalty {

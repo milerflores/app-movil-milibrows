@@ -6,13 +6,16 @@ import { useAuth } from '@/lib/auth';
 import {
   appointmentDateRef,
   appointmentTimeRange,
+  canClientChange,
   canManage,
   dateLabel,
+  hoursLabel,
   money,
   serviceStates,
   states,
   timeLabel,
 } from '@/lib/dates';
+import { useStudioRules } from '@/lib/studio-rules';
 import type { Appointment } from '@/lib/types';
 import { useAction } from '@/lib/use-action';
 import { useResource } from '@/lib/use-resource';
@@ -44,9 +47,12 @@ export default function AppointmentDetail() {
   const [confirm, setConfirm] = useState(false);
   const [reason, setReason] = useState('');
   const action = useAction();
+  const { minHoursToChange } = useStudioRules();
 
   const a = saved?.id === Number(id) ? saved : resource.data;
   const manageable = a && canManage(a);
+  // Confirmada y futura, pero puede estar ya dentro del plazo en que el cliente no puede cambiarla.
+  const changeable = a && canClientChange(a, minHoursToChange);
 
   async function cancel() {
     await action.run(async () => {
@@ -227,7 +233,15 @@ export default function AppointmentDetail() {
               </Card>
             )}
 
-            {manageable ? (
+            {manageable && !changeable && (
+              <Card tone="graphite">
+                <T tone="ivory">
+                  Solo puedes cancelar o reprogramar hasta {hoursLabel(minHoursToChange)} antes de
+                  tu cita. Para cualquier cambio, comunícate con el estudio.
+                </T>
+              </Card>
+            )}
+            {changeable ? (
               <>
                 <Button
                   title="Cambiar fecha u hora"
@@ -251,7 +265,7 @@ export default function AppointmentDetail() {
         )}
 
         <Dialog
-          visible={confirm && !!manageable}
+          visible={confirm && !!changeable}
           title="¿Cancelar este momento?"
           onClose={() => {
             if (!action.busy) setConfirm(false);

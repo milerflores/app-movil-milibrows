@@ -8,21 +8,20 @@ import {
   addMinutesToHHMM,
   dateLabel,
   dayKey,
+  hoursLabel,
   money,
   startTimes,
   timeLabel,
   timeLabel12,
 } from '@/lib/dates';
+import { useStudioRules } from '@/lib/studio-rules';
 import { useAppTheme } from '@/lib/theme';
-import type { Appointment, Availability, Service, StudioInfo } from '@/lib/types';
+import type { Appointment, Availability, Service } from '@/lib/types';
 import { useAction } from '@/lib/use-action';
 import { useResource } from '@/lib/use-resource';
 import { Calendar } from '@/ui/calendar';
 import { Badge, Button, Card, Divider, Empty, Feedback, Icon, T } from '@/ui/components';
 import { chosenEmployee, SlotPicker } from '@/ui/slot-picker';
-
-/** Valor predeterminado de la API mientras se consulta GET /estudio. */
-const DEFAULT_MAX_SERVICES = 2;
 
 export function BookingForm({
   initialService,
@@ -33,11 +32,7 @@ export function BookingForm({
 }) {
   const { palette } = useAppTheme();
   const catalog = useResource<Service[]>('/servicios');
-  const studio = useResource<StudioInfo>('/estudio');
-  const maxServices =
-    typeof studio.data?.max_servicios_cita === 'number' && studio.data.max_servicios_cita > 0
-      ? studio.data.max_servicios_cita
-      : DEFAULT_MAX_SERVICES;
+  const { maxServices, minHoursToChange } = useStudioRules();
   const [ids, setIds] = useState<number[]>(
     initialService && /^\d+$/.test(initialService) ? [Number(initialService)] : [],
   );
@@ -283,8 +278,10 @@ export function BookingForm({
             </T>
           </View>
           <T variant="small" tone="stone">
-            Si tienes descuento por nivel en MiliBrows Club, se aplicará automáticamente al
-            confirmar. El pago se realiza en el estudio.
+            Precios incluyen IGV. Si tienes descuento por nivel en MiliBrows Club, se aplicará
+            automáticamente al confirmar. El pago se realiza en el estudio.
+            {minHoursToChange > 0 &&
+              ` Puedes cancelar o reprogramar hasta ${hoursLabel(minHoursToChange)} antes de tu cita.`}
           </T>
         </Card>
       )}
