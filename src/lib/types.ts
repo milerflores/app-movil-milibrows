@@ -165,6 +165,12 @@ export interface PointMovement {
   fecha_creacion: string;
 }
 
+/** GET /estudio (solo los campos que usa la app). */
+export interface StudioInfo {
+  /** Máximo de servicios por cita nueva. */
+  max_servicios_cita: number;
+}
+
 export interface Loyalty {
   puntos: number;
   monto_por_punto: string;

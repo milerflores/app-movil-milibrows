@@ -6,12 +6,15 @@ import { ApiError, request } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { addMinutesToHHMM, dateLabel, dayKey, money, startTimes, timeLabel } from '@/lib/dates';
 import { useAppTheme } from '@/lib/theme';
-import type { Appointment, Availability, Service } from '@/lib/types';
+import type { Appointment, Availability, Service, StudioInfo } from '@/lib/types';
 import { useAction } from '@/lib/use-action';
 import { useResource } from '@/lib/use-resource';
 import { Calendar } from '@/ui/calendar';
 import { Badge, Button, Card, Divider, Empty, Feedback, Icon, T } from '@/ui/components';
 import { chosenEmployee, SlotPicker } from '@/ui/slot-picker';
+
+/** Valor predeterminado de la API mientras se consulta GET /estudio. */
+const DEFAULT_MAX_SERVICES = 2;
 
 export function BookingForm({
   initialService,
@@ -22,6 +25,11 @@ export function BookingForm({
 }) {
   const { palette } = useAppTheme();
   const catalog = useResource<Service[]>('/servicios');
+  const studio = useResource<StudioInfo>('/estudio');
+  const maxServices =
+    typeof studio.data?.max_servicios_cita === 'number' && studio.data.max_servicios_cita > 0
+      ? studio.data.max_servicios_cita
+      : DEFAULT_MAX_SERVICES;
   const [ids, setIds] = useState<number[]>(
     initialService && /^\d+$/.test(initialService) ? [Number(initialService)] : [],
   );
@@ -37,6 +45,8 @@ export function BookingForm({
     () => (catalog.data || []).filter((s) => ids.includes(s.id)),
     [catalog.data, ids],
   );
+  const limitReached = services.length >= maxServices;
+  const overLimit = services.length > maxServices;
   const total = services.reduce((n, s) => n + Number(s.precio), 0);
   const duration = services.reduce((n, s) => n + s.duracion_minutos, 0);
   const query = `/disponibilidad?fecha=${day}${services.map((s) => `&ids_servicios[]=${s.id}`).join('')}`;
@@ -67,6 +77,8 @@ export function BookingForm({
 
   async function book() {
     await action.run(async () => {
+      if (overLimit)
+        throw new Error(`Una cita puede incluir como máximo ${maxServices} servicios.`);
       if (!employee || !validTime || availability.loading || availability.error)
         throw new Error('Elige un horario disponible para continuar.');
       try {
@@ -128,30 +140,51 @@ export function BookingForm({
 
       {step === 1 && (
         <>
-          <T tone="stone">
-            Selecciona uno o más tratamientos. Organizamos los tiempos de forma continua para tu
-            comodidad.
-          </T>
+          <View className="flex-row items-center justify-between gap-3">
+            <T tone="stone" style={{ flex: 1 }}>
+              {maxServices === 1
+                ? 'Puedes reservar 1 servicio por cita.'
+                : `Puedes reservar hasta ${maxServices} servicios por cita. Organizamos los tiempos de forma continua.`}
+            </T>
+            <Badge
+              label={`${services.length} de ${maxServices}`}
+              tone={limitReached ? 'gold' : undefined}
+            />
+          </View>
+          {limitReached && !overLimit && (
+            <T variant="small" tone="stone">
+              Llegaste al máximo para esta cita. Si quieres otro tratamiento, puedes reservar una
+              nueva cita después, o quitar uno para cambiarlo.
+            </T>
+          )}
+          {overLimit && (
+            <Feedback
+              error={`Quita ${services.length - maxServices === 1 ? 'un servicio' : `${services.length - maxServices} servicios`} para continuar.`}
+            />
+          )}
           <Feedback loading={catalog.loading} error={catalog.error} onRetry={catalog.reload} />
           <View className="gap-3">
             {catalog.data?.map((s) => {
               const selected = ids.includes(s.id);
+              const blocked = !selected && limitReached;
               return (
                 <Pressable
                   key={s.id}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: selected }}
+                  accessibilityState={{ checked: selected, disabled: blocked }}
+                  accessibilityHint={blocked ? 'Llegaste al máximo de servicios por cita.' : undefined}
+                  disabled={blocked}
                   onPress={() =>
                     setIds((old) =>
                       old.includes(s.id)
                         ? old.filter((id) => id !== s.id)
-                        : old.length < 20
+                        : old.length < maxServices
                           ? [...old, s.id]
                           : old,
                     )
                   }
                   className={`rounded-2xl p-4 border flex-row items-center gap-4 ${selected ? 'border-gold bg-goldSoft' : 'border-line bg-surface'}`}
-                  style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+                  style={({ pressed }) => ({ opacity: blocked ? 0.45 : pressed ? 0.85 : 1 })}
                 >
                   <View className="flex-1 gap-1">
                     <T variant="label" tone="ivory" style={{ fontSize: 14 }}>
@@ -289,7 +322,7 @@ export function BookingForm({
           icon="arrow-forward"
           disabled={
             step === 1
-              ? !services.length || catalog.loading || !!catalog.error
+              ? !services.length || overLimit || catalog.loading || !!catalog.error
               : !validTime || availability.loading || !!availability.error
           }
           onPress={() => {
