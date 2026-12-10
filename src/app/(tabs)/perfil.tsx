@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { EmailVerificationNotice } from '@/features/email-verification';
 import { useAuth } from '@/lib/auth';
 import { useAppTheme } from '@/lib/theme';
 import { useAction } from '@/lib/use-action';
@@ -36,6 +37,7 @@ export default function Profile() {
       </View>
 
       <AuthGate returnTo="/">
+        <EmailVerificationNotice />
         <View
           className="flex-row items-center gap-4 rounded-[22px] p-5"
           style={{

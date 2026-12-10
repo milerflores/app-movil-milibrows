@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
+import { EmailVerificationNotice } from '@/features/email-verification';
 import { useAuth } from '@/lib/auth';
 import { appointmentDateRef, appointmentTimeRange, canManage, dateLabel } from '@/lib/dates';
 import { useAppTheme } from '@/lib/theme';
@@ -21,7 +22,7 @@ import {
 
 export default function Home() {
   const { palette } = useAppTheme();
-  const { profile } = useAuth();
+  const { profile, refresh } = useAuth();
   const services = useResource<Service[]>('/servicios');
   const stylists = useResource<PublicStylist[]>('/estilistas');
   const appointments = useResource<Appointment[]>(
@@ -43,7 +44,11 @@ export default function Home() {
       onRefresh={() => {
         services.reload();
         stylists.reload();
-        if (profile) appointments.reload();
+        if (profile) {
+          appointments.reload();
+          // También actualiza el perfil (p. ej., el aviso de verificación de correo).
+          void refresh();
+        }
       }}
       refreshing={services.loading && !!services.data}
     >
@@ -84,6 +89,8 @@ export default function Home() {
           />
         )}
       </View>
+
+      <EmailVerificationNotice />
 
       {profile &&
         (next ? (

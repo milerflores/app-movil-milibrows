@@ -12,6 +12,8 @@ export interface Profile {
   activo: boolean;
   id_cliente: number | null;
   id_empleado: number | null;
+  /** Falso mientras el cliente no abra el enlace de verificación; no puede reservar. */
+  correo_verificado?: boolean;
   persona: {
     id?: number;
     id_tipo_documento?: number | null;

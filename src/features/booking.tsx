@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { useEmailVerificationPending } from '@/features/email-verification';
 import { ApiError, request } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { addMinutesToHHMM, dateLabel, dayKey, money, startTimes, timeLabel } from '@/lib/dates';
 import { useAppTheme } from '@/lib/theme';
 import type { Appointment, Availability, Service } from '@/lib/types';
@@ -28,6 +30,8 @@ export function BookingForm({
   const [employeeId, setEmployeeId] = useState<number | null>(null);
   const [time, setTime] = useState('');
   const action = useAction();
+  const auth = useAuth();
+  const verificationPending = useEmailVerificationPending();
 
   const services = useMemo(
     () => (catalog.data || []).filter((s) => ids.includes(s.id)),
@@ -85,6 +89,8 @@ export function BookingForm({
           catalog.reload();
           changeStep(2);
         }
+        // 403: por ejemplo, correo sin verificar con un perfil desactualizado; se refresca para mostrar el aviso.
+        if (error instanceof ApiError && error.status === 403) void auth.refresh();
         if (!(error instanceof ApiError))
           throw new Error(
             'La conexión se interrumpió. Revisa Mis citas antes de volver a reservar para comprobar si tu cita se confirmó.',
@@ -112,7 +118,7 @@ export function BookingForm({
       </View>
 
       <Feedback error={action.error} />
-      {action.error && (
+      {action.error && !verificationPending && (
         <Button
           title="Revisar Mis citas"
           variant="secondary"
@@ -292,7 +298,13 @@ export function BookingForm({
           }}
         />
       ) : (
-        <Button title="Confirmar mi reserva" icon="checkmark" busy={action.busy} onPress={book} />
+        <Button
+          title="Confirmar mi reserva"
+          icon="checkmark"
+          busy={action.busy}
+          disabled={verificationPending}
+          onPress={book}
+        />
       )}
       {step > 1 && (
         <Button

@@ -15,7 +15,7 @@ export default function Recovery() {
       <Card>
         {sent ? (
           <>
-            <Feedback notice="Si el correo está registrado y activo, recibirás un enlace temporal. Revisa también tu carpeta de spam." />
+            <Feedback notice="Si el correo está registrado y activo, recibirás un enlace temporal. Revisa también tu carpeta de spam; el correo puede tardar unos minutos." />
             <T tone="stone">
               Abre el enlace de tu correo, cambia la contraseña y vuelve a iniciar sesión en la app.
             </T>
