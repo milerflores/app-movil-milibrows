@@ -98,14 +98,14 @@ export function appointmentTimeRange(
   cita: Pick<Appointment, 'fecha_inicio' | 'fecha_fin' | 'servicios'>,
 ) {
   if (cita.fecha_inicio && cita.fecha_fin) {
-    return `${timeLabel(cita.fecha_inicio)} — ${timeLabel(cita.fecha_fin)}`;
+    return `${timeLabel12(cita.fecha_inicio)} — ${timeLabel12(cita.fecha_fin)}`;
   }
   const active = cita.servicios.filter((s) => s.hora_inicio);
   if (!active.length) return 'Horario por confirmar';
   const sorted = [...active].sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio));
   const first = sorted[0];
   const last = sorted[sorted.length - 1];
-  return `${timeLabel(first.hora_inicio)} — ${addMinutesToHHMM(last.hora_inicio, last.duracion_minutos)}`;
+  return `${timeLabel12(first.hora_inicio)} — ${timeLabel12(addMinutesToHHMM(last.hora_inicio, last.duracion_minutos))}`;
 }
 
 export const states = {

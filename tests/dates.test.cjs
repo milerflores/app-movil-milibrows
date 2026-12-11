@@ -80,7 +80,7 @@ test('encadena horarios y deduce estilistas para citas multi-servicio', () => {
         { hora_inicio: '10:45', duracion_minutos: 30 },
       ],
     }),
-    '10:00 — 11:15',
+    '10:00 a. m. — 11:15 a. m.',
   );
 });
 test('el cliente solo puede cambiar su cita hasta el plazo minimo antes del inicio', () => {
@@ -98,4 +98,14 @@ test('el cliente solo puede cambiar su cita hasta el plazo minimo antes del inic
   assert.equal(canClientChange({ ...cita, estado: 'cancelada' }, 4, inicio - 5 * hora), false);
   assert.equal(hoursLabel(1), '1 hora');
   assert.equal(hoursLabel(4), '4 horas');
+});
+test('el rango de la cita se muestra en formato de 12 horas', () => {
+  assert.equal(
+    appointmentTimeRange({
+      fecha_inicio: '2099-01-05T17:00:00-05:00',
+      fecha_fin: '2099-01-05T18:30:00-05:00',
+      servicios: [],
+    }),
+    '5:00 p. m. — 6:30 p. m.',
+  );
 });

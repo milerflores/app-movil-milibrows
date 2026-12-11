@@ -13,7 +13,7 @@ import {
   money,
   serviceStates,
   states,
-  timeLabel,
+  timeLabel12,
 } from '@/lib/dates';
 import { useStudioRules } from '@/lib/studio-rules';
 import type { Appointment } from '@/lib/types';
@@ -160,7 +160,7 @@ export default function AppointmentDetail() {
                       </T>
                     </View>
                     <T variant="small" tone="stone">
-                      {s.hora_inicio ? `${timeLabel(s.hora_inicio)} · ` : ''}
+                      {s.hora_inicio ? `${timeLabel12(s.hora_inicio)} · ` : ''}
                       {s.duracion_minutos} min
                       {s.estilista ? ` · ${s.estilista}` : ''}
                       {a.estado !== 'confirmada' || s.estado_servicio !== 'pendiente'

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useAuth } from '@/lib/auth';
-import { dateLabel, money, serviceStates, timeLabel } from '@/lib/dates';
+import { dateLabel, money, serviceStates, timeLabel12 } from '@/lib/dates';
 import { useAppTheme } from '@/lib/theme';
 import type { HistoryEntry } from '@/lib/types';
 import { useResource } from '@/lib/use-resource';
@@ -54,7 +54,7 @@ export default function History() {
                     style={{ textTransform: 'capitalize', flex: 1 }}
                   >
                     {dateLabel(h.cita.fecha)}
-                    {h.hora_inicio ? ` · ${timeLabel(h.hora_inicio)}` : ''}
+                    {h.hora_inicio ? ` · ${timeLabel12(h.hora_inicio)}` : ''}
                   </T>
                   <Icon name="chevron-forward" size={17} color={palette.muted} />
                 </View>
